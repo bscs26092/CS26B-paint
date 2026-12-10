@@ -4,6 +4,107 @@
 using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
+void grey(Picture& img)
+{
+ int y=0;
+ while(y<img.H)
+ {
+    int x=0;
+    while(x<img.W)
+    {
+        int average=(img.pic[y][x][0]+img.pic[y][x][1]+img.pic[y][x][2])/3;
+        img.pic[y][x][0]=average;
+        img.pic[y][x][1]=average;
+        img.pic[y][x][2]=average;
+        x++;
+    }
+    y++;
+ }
+}
+
+void red(Picture& img)
+{
+    int y = 0;
+
+    while (y < img.H)
+    {
+        int x = 0;
+
+        while (x < img.W)
+        {
+            img.pic[y][x][0]=255;
+            img.pic[y][x][1] = 0;
+            img.pic[y][x][2] = 0;
+
+            x++;
+        }
+
+        y++;
+    }
+}
+void tint(Picture& img,int r,int g,int b)
+{
+    int y=0;
+    while(y<img.H)
+    {
+        int x=0;
+        while(x<img.W)
+        {
+            int newred = img.pic[y][x][0]+r;
+            int newgreen=img.pic[y][x][1]+g;
+            int newblue= img.pic[y][x][2]+b;
+             if (newred > 255)
+                newred = 255;
+
+            if (newgreen > 255)
+                newgreen = 255;
+
+            if (newblue > 255)
+                newblue = 255;
+
+            if (newred < 0)
+                newred = 0;
+
+            if (newgreen < 0)
+                newgreen = 0;
+
+            if (newblue < 0)
+                newblue = 0;
+
+            img.pic[y][x][0] = newred;
+            img.pic[y][x][1] = newgreen;
+            img.pic[y][x][2] = newblue;
+
+            x++;
+        }
+        y++;
+    }
+}
+
+void border(Picture& img,int thickness)
+{
+    int y = 0;
+
+    while (y < img.H)
+    {
+        int x = 0;
+
+        while (x < img.W)
+        {
+            if (x < thickness || x >= img.W - thickness ||
+                y < thickness || y >= img.H - thickness)
+            {
+                img.pic[y][x][0] = 255;
+                img.pic[y][x][1] = 0;
+                img.pic[y][x][2] = 0;
+            }
+
+            x++;
+        }
+
+        y++;
+    }
+}
 
 int main() {
     img.W = 400;
@@ -20,7 +121,8 @@ int main() {
         }
         y++;
     }
-
+   tint(img,50,0,0);
+   border(img,5);
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
 
     while (display(img, 60)) {

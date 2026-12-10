@@ -1,8 +1,8 @@
 # CS26B Paint Project
+//BSCS26092
+**Name: Hajrah**
 
-**Name:**
-
-**Roll Number:**
+**Roll Number:BSCS26092**
 
 **Deadline:** 16 December 2026
 
