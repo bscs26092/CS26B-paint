@@ -74,7 +74,6 @@ void tint(Picture& img,int r,int g,int b)
             img.pic[y][x][0] = newred;
             img.pic[y][x][1] = newgreen;
             img.pic[y][x][2] = newblue;
-
             x++;
         }
         y++;
@@ -84,11 +83,9 @@ void tint(Picture& img,int r,int g,int b)
 void border(Picture& img,int thickness)
 {
     int y = 0;
-
     while (y < img.H)
     {
         int x = 0;
-
         while (x < img.W)
         {
             if (x < thickness || x >= img.W - thickness ||
@@ -98,13 +95,76 @@ void border(Picture& img,int thickness)
                 img.pic[y][x][1] = 0;
                 img.pic[y][x][2] = 0;
             }
-
             x++;
         }
-
+       y++;
+    }
+}
+void frame(Picture& img, int r, int g, int b)
+{
+    int y = 0;
+    while (y < img.H)
+    {
+        int x = 0;
+        while (x < img.W)
+        {
+            if (x < 10 || x >= img.W - 10 ||
+                y < 10 || y >= img.H - 10)
+            {
+                img.pic[y][x][0] = r;
+                img.pic[y][x][1] = g;
+                img.pic[y][x][2] = b;
+            }
+            x++;
+        }
         y++;
     }
 }
+void rectangle(Picture& img,int W1,int H1,int W2,int H2,int r,int g, int b)
+{
+int y=H1;
+while(y<H2)
+{
+    int x=W1;
+    while(x<W2)
+    {
+         if (x >= 0 && x < img.W &&
+                y >= 0 && y < img.H)
+            {
+                img.pic[y][x][0] = r;
+                img.pic[y][x][1] = g;
+                img.pic[y][x][2] = b;
+            }
+            x++;
+        }
+        y++;
+    }
+}
+void circle(Picture& img, int cx, int cy, int radius,
+            int r, int g, int b)
+{
+    int y = cy - radius;
+    while (y <= cy + radius)
+    {
+        int x = cx - radius;
+        while (x <= cx + radius)
+        {
+            int dx = x - cx;
+            int dy = y - cy;
+            if (dx * dx + dy * dy <= radius * radius &&
+                x >= 0 && x < img.W &&
+                y >= 0 && y < img.H)
+            {
+                img.pic[y][x][0] = r;
+                img.pic[y][x][1] = g;
+                img.pic[y][x][2] = b;
+            }
+              x++;
+        }
+        y++;
+    }
+}
+
 
 int main() {
     img.W = 400;
@@ -121,11 +181,17 @@ int main() {
         }
         y++;
     }
-   tint(img,50,0,0);
-   border(img,5);
+
+int tool = 1;  
+
+int r = 0;
+int g = 0;
+int b = 0;
+
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
 
     while (display(img, 60)) {
+        
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
