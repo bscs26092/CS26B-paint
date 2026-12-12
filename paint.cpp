@@ -120,6 +120,20 @@ void frame(Picture& img, int r, int g, int b)
         y++;
     }
 }
+int shape(Picture& img,int tool)
+{
+    if(tool==1)
+    return 1;
+    else if(tool==2)
+    return 2;
+    else if(tool==3)
+    return 3;
+    else if(tool==4)
+    return 4;
+    else
+     return 0;
+}
+
 void rectangle(Picture& img,int W1,int H1,int W2,int H2,int r,int g, int b)
 {
 int y=H1;
@@ -164,9 +178,44 @@ void circle(Picture& img, int cx, int cy, int radius,
         y++;
     }
 }
-
-
-int main() {
+void line(Picture& img,int length,int W1,int H1,char direc,int r,int g,int b)
+{
+    int y=H1;
+    int x=W1;
+   if(direc=='H')
+   {
+    int i=0;
+    while ( i < length)
+    {
+        if (x + i >= 0 && x + i < img.W &&
+            y >= 0 && y < img.H)
+        {
+            img.pic[y][x + i][0] = r;
+            img.pic[y][x + i][1] = g;
+            img.pic[y][x + i][2] = b;
+        }
+        i++;
+    }
+   }
+   if(direc=='V')
+   {
+    int i=0;
+ while ( i < length)
+    {
+        if (x >= 0 && x < img.W &&
+            y + i >= 0 && y + i < img.H)
+        {
+            img.pic[y + i][x][0] = r;
+            img.pic[y + i][x][1] = g;
+            img.pic[y + i][x][2] = b;
+        }
+        i++;
+    }
+   }
+   
+}
+int main()
+{
     img.W = 400;
     img.H = 300;
 
@@ -182,15 +231,19 @@ int main() {
         y++;
     }
 
-int tool = 1;  
-
+int tool1 = 1;  
+int tool=0;
 int r = 0;
 int g = 0;
 int b = 0;
  int startX=0, startY=0,endX=0,endY=0;
 bool mousepress=true;
+int radius=0;
+int length=0;
+char direc;
+int percentage=0;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-    cout << "Press 1 for Pencil, 2 for Rectangle, 3 for Circle"<< endl;
+    cout << " For shapes press S"<< endl;
     cout << "Press R for Red, G for Green, B for Blue, K for Black"<<endl ;
     while (display(img, 60)) {
         
@@ -198,14 +251,25 @@ bool mousepress=true;
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
-        if (is_key_pressed('1')) {
-            tool = 1;
-        }
-        if (is_key_pressed('2')) {
-            tool = 2;
-        }
-        if (is_key_pressed('3')) {
-            tool = 3;
+        if(is_key_pressed('S'))
+        {
+             cout<<"Press 1 for pencil, Press 2 for rectangle, Press 3 for circle, Press 4 for line"<<endl ;
+            cout<<"enter tool: "<<endl;
+            cin>>tool1;
+             tool=shape(img,tool1);
+            if(tool==3)
+            {
+                cout<<"Radius: "<< endl;
+                cin>>radius;
+            }
+            if(tool==4)
+            {
+                cout<<"H for horizontal, V for verticle"<<endl;
+                cin>>direc;
+                cout<<"Length: "<<endl;
+                cin>>length;
+            }
+            
         }
         if (is_key_pressed('R')) {
             r = 255;
@@ -227,8 +291,12 @@ bool mousepress=true;
             g = 0;
             b = 0;
         }
-    
-  
+        if(is_key_pressed('L'))
+        {
+             cout << "Enter stretch percentage: ";
+             cin >> percentage;
+       
+        }
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
             Position pos = get_mouse_pos();
@@ -271,10 +339,22 @@ bool mousepress=true;
                    endY=end.y;
                    rectangle(img,startX,startY,endX,endY,r,g,b);
                 }
+        if(tool==3 && is_mouse_left_pressed())
+        {
+            Position cir = get_mouse_pos();
+            circle(img,cir.x,cir.y,radius,r,g,b);
+        }
+        if(tool==4 && is_mouse_left_pressed())
+        {
+          
+            Position li = get_mouse_pos();
+           line(img,length,li.x,li.y,direc,r,g,b);
+          
+        }
     }
-
     return 0;
-}
+ }
+
 
 
 /*
