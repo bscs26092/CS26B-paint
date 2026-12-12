@@ -174,9 +174,9 @@ int main() {
     while (y < img.H) {
         int x = 0;
         while (x < img.W) {
-            img.pic[y][x][0] = 30;
-            img.pic[y][x][1] = 120;
-            img.pic[y][x][2] = 220;
+            img.pic[y][x][0] = 225;
+            img.pic[y][x][1] = 225;
+            img.pic[y][x][2] = 225;
             x++;
         }
         y++;
@@ -187,16 +187,48 @@ int tool = 1;
 int r = 0;
 int g = 0;
 int b = 0;
-
+ int startX=0, startY=0,endX=0,endY=0;
+bool mousepress=true;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-
+    cout << "Press 1 for Pencil, 2 for Rectangle, 3 for Circle"<< endl;
+    cout << "Press R for Red, G for Green, B for Blue, K for Black"<<endl ;
     while (display(img, 60)) {
         
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
-
+        if (is_key_pressed('1')) {
+            tool = 1;
+        }
+        if (is_key_pressed('2')) {
+            tool = 2;
+        }
+        if (is_key_pressed('3')) {
+            tool = 3;
+        }
+        if (is_key_pressed('R')) {
+            r = 255;
+            g = 0;
+            b = 0;
+        }
+        if (is_key_pressed('G')) {
+            r = 0;
+            g = 255;
+            b = 0;
+        }
+        if (is_key_pressed('B')) {
+            r = 0;
+            g = 0;
+            b = 255;
+        }
+        if (is_key_pressed('K')) {
+            r = 0;
+            g = 0;
+            b = 0;
+        }
+    
+  
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
             Position pos = get_mouse_pos();
@@ -205,7 +237,7 @@ int b = 0;
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()) {
+        if (tool==1 && is_mouse_left_down()) {
             Position pos = get_mouse_pos();
 
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
@@ -216,15 +248,29 @@ int b = 0;
                     int px = pos.x + dx;
                     int py = pos.y + dy;
                     if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
-                        img.pic[py][px][0] = 255;
-                        img.pic[py][px][1] = 255;
-                        img.pic[py][px][2] = 0;
+                        img.pic[py][px][0] = r;
+                        img.pic[py][px][1] = g;
+                        img.pic[py][px][2] = b;
                     }
                     dx++;
                 }
                 dy++;
             }
         }
+        if(tool==2 && is_mouse_left_pressed())
+        {
+            Position start= get_mouse_pos();
+            startX=start.x;
+            startY=start.y;
+            mousepress=true;
+        }
+               if(tool==2 && mousepress && is_mouse_left_down())
+                {
+                  Position end = get_mouse_pos();
+                   endX=end.x;
+                   endY=end.y;
+                   rectangle(img,startX,startY,endX,endY,r,g,b);
+                }
     }
 
     return 0;
