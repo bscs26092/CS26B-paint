@@ -275,9 +275,61 @@ void arc(Picture& img, int cx, int cy, int radius,
         y++;
     }
 }
+int readNumber()
+{
+    int number;
+    cin >> number;
+    return number;
+}
 void text(int x, int y, const char message[], int r, int g, int b)
 {
     DrawText(message, x, y, 20, {(unsigned char)r,(unsigned char) g,(unsigned char) b, 255});
+}
+void mirror(Picture& img)
+{
+    int y = 0;
+    while (y < img.H)
+    {
+        int x = 0;
+        while (x < img.W / 2)
+        {
+            int tempR = img.pic[y][x][0];
+            int tempG = img.pic[y][x][1];
+            int tempB = img.pic[y][x][2];
+
+            img.pic[y][x][0] = img.pic[y][img.W - 1 - x][0];
+            img.pic[y][x][1] = img.pic[y][img.W - 1 - x][1];
+            img.pic[y][x][2] = img.pic[y][img.W - 1 - x][2];
+
+            img.pic[y][img.W - 1 - x][0] = tempR;
+            img.pic[y][img.W - 1 - x][1] = tempG;
+            img.pic[y][img.W - 1 - x][2] = tempB;
+            x++;
+        }
+        y++;
+    }
+}
+void stretch(Picture& img, int newW, int newH)
+{
+    Picture temp = img;
+    int y = 0;
+    while (y < newH)
+    {
+        int x = 0;
+        while (x < newW)
+        {
+            int oldX = x * img.W / newW;
+            int oldY = y * img.H / newH;
+
+            img.pic[y][x][0] = temp.pic[oldY][oldX][0];
+            img.pic[y][x][1] = temp.pic[oldY][oldX][1];
+            img.pic[y][x][2] = temp.pic[oldY][oldX][2];
+            x++;
+        }
+        y++;
+    }
+    img.W = newW;
+    img.H = newH;
 }
 int main()
 {
@@ -310,7 +362,7 @@ int percentage=0;
  char message[100];
  bool showtext=false;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-    cout << " For shapes press S"<< endl<<" Press Q to quit"<<endl<<"Press T for text"<<endl;
+    cout << "For shapes press S"<< endl<<" Press Q to quit"<<endl<<"Press T for text"<<endl<< "Press M for mirror"<<endl ;
     cout << "Press R for Red, G for Green, B for Blue, K for Black"<<endl ;
     while (display(img, 60)) {
         
@@ -321,8 +373,7 @@ int percentage=0;
         if(is_key_pressed('S'))
         {
              cout<<"Press 1 for pencil, Press 2 for rectangle, Press 3 for circle, Press 4 for line, 5 for triangle, 6 for arcs"<<endl ;
-            cout<<"enter tool: "<<endl;
-            cin>>tool1;
+             tool1=readNumber();
              tool=shape(img,tool1);
             if(tool==3)
             {
@@ -349,10 +400,21 @@ int percentage=0;
               cin.getline(message, 100);
               showtext=true;
         }
+        if(is_key_pressed('M'))
+        {
+          mirror(img);
+        }
          if(showtext==true)
               {
               text(50, 50, message, r, g, b);
               }
+        if(is_key_pressed('P'))
+        {
+            int percentage;
+            cout << "Enter stretch percentage: ";
+             cin >> percentage;
+            stretch(img, img.W * (100 + percentage) / 100,img.H * (100 + percentage) / 100);
+        }
         if (is_key_pressed('R')) {
             r = 255;
             g = 0;
