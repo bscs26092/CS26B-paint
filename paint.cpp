@@ -1,5 +1,6 @@
 #include "picture.h"
 #include "helper.h"
+#include "raylib.h"
 #include <iostream>
 using namespace std;
 
@@ -130,6 +131,10 @@ int shape(Picture& img,int tool)
     return 3;
     else if(tool==4)
     return 4;
+    else if(tool==5)
+    return 5;
+    else if (tool==6)
+    return 6;
     else
      return 0;
 }
@@ -214,6 +219,66 @@ void line(Picture& img,int length,int W1,int H1,char direc,int r,int g,int b)
    }
    
 }
+void triangle(Picture& img, int x, int y, int size,
+              int r, int g, int b)
+{
+    int row = 0;
+
+    while (row < size)
+    {
+        int col = 0;
+
+        while (col <= row)
+        {
+            int px = x - row / 2 + col;
+            int py = y + row;
+
+            if (px >= 0 && px < img.W && py >= 0 && py < img.H)
+            {
+                img.pic[py][px][0] = r;
+                img.pic[py][px][1] = g;
+                img.pic[py][px][2] = b;
+            }
+
+            col++;
+        }
+        row++;
+    }
+}
+void arc(Picture& img, int cx, int cy, int radius,
+         int r, int g, int b)
+{
+    int y = 0;
+
+    while (y <= radius)
+    {
+        int x = -radius;
+
+        while (x <= radius)
+        {
+            if (x * x + y * y <= radius * radius &&
+                x * x + y * y >= (radius - 2) * (radius - 2))
+            {
+                int px = cx + x;
+                int py = cy - y;
+
+                if (px >= 0 && px < img.W &&
+                    py >= 0 && py < img.H)
+                {
+                    img.pic[py][px][0] = r;
+                    img.pic[py][px][1] = g;
+                    img.pic[py][px][2] = b;
+                }
+            }
+            x++;
+        }
+        y++;
+    }
+}
+void text(int x, int y, const char message[], int r, int g, int b)
+{
+    DrawText(message, x, y, 20, {(unsigned char)r,(unsigned char) g,(unsigned char) b, 255});
+}
 int main()
 {
     img.W = 400;
@@ -242,8 +307,10 @@ int radius=0;
 int length=0;
 char direc;
 int percentage=0;
+ char message[100];
+ bool showtext=false;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-    cout << " For shapes press S"<< endl;
+    cout << " For shapes press S"<< endl<<" Press Q to quit"<<endl<<"Press T for text"<<endl;
     cout << "Press R for Red, G for Green, B for Blue, K for Black"<<endl ;
     while (display(img, 60)) {
         
@@ -253,13 +320,13 @@ int percentage=0;
         }
         if(is_key_pressed('S'))
         {
-             cout<<"Press 1 for pencil, Press 2 for rectangle, Press 3 for circle, Press 4 for line"<<endl ;
+             cout<<"Press 1 for pencil, Press 2 for rectangle, Press 3 for circle, Press 4 for line, 5 for triangle, 6 for arcs"<<endl ;
             cout<<"enter tool: "<<endl;
             cin>>tool1;
              tool=shape(img,tool1);
             if(tool==3)
             {
-                cout<<"Radius: "<< endl;
+                cout<<"Radius: ";
                 cin>>radius;
             }
             if(tool==4)
@@ -269,8 +336,23 @@ int percentage=0;
                 cout<<"Length: "<<endl;
                 cin>>length;
             }
-            
+            if(tool==6)
+            {
+                 cout<<"Radius: ";
+                cin>>radius;
+            }
         }
+        if(is_key_pressed('T'))
+        {
+              cout << "Enter your message: ";
+              cin.ignore(1000, '\n');
+              cin.getline(message, 100);
+              showtext=true;
+        }
+         if(showtext==true)
+              {
+              text(50, 50, message, r, g, b);
+              }
         if (is_key_pressed('R')) {
             r = 255;
             g = 0;
@@ -291,12 +373,7 @@ int percentage=0;
             g = 0;
             b = 0;
         }
-        if(is_key_pressed('L'))
-        {
-             cout << "Enter stretch percentage: ";
-             cin >> percentage;
-       
-        }
+     
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
             Position pos = get_mouse_pos();
@@ -350,6 +427,16 @@ int percentage=0;
             Position li = get_mouse_pos();
            line(img,length,li.x,li.y,direc,r,g,b);
           
+        }
+        if(tool==5 && is_mouse_left_pressed())
+        {
+            Position pos = get_mouse_pos();
+            triangle(img, pos.x, pos.y, 100, r, g, b);
+        }
+        if(tool==6 && is_mouse_left_pressed())
+        {
+             Position pos = get_mouse_pos();
+             arc(img, pos.x, pos.y, radius, r, g, b);
         }
     }
     return 0;
