@@ -283,10 +283,7 @@ int readNumber()
     cin >> number;
     return number;
 }
-void text(int x, int y, const char message[], int r, int g, int b)
-{
-    DrawText(message, x, y, 20, {(unsigned char)r,(unsigned char) g,(unsigned char) b, 255});
-}
+
 void mirror(Picture& img)
 {
     int y = 0;
@@ -311,25 +308,37 @@ void mirror(Picture& img)
         y++;
     }
 }
-void stretch(Picture& img, int newW, int newH)
+Picture temp;
+void stretch(Picture& img, int percentage)
 {
-    Picture temp = img;
+   temp=img;
+    int oldW = img.W;
+    int oldH = img.H;
+
+    int newW = oldW * (100 + percentage) / 100;
+    int newH = oldH * (100 + percentage) / 100;
+
+    if (newW <= 0 || newH <= 0 || newW > 1000 || newH > 1000)
+        return;
+
     int y = 0;
     while (y < newH)
     {
         int x = 0;
         while (x < newW)
         {
-            int oldX = x * img.W / newW;
-            int oldY = y * img.H / newH;
+            int oldX = x * oldW / newW;
+            int oldY = y * oldH / newH;
 
             img.pic[y][x][0] = temp.pic[oldY][oldX][0];
             img.pic[y][x][1] = temp.pic[oldY][oldX][1];
             img.pic[y][x][2] = temp.pic[oldY][oldX][2];
+
             x++;
         }
         y++;
     }
+
     img.W = newW;
     img.H = newH;
 }
@@ -338,7 +347,7 @@ void crop(Picture& img, int percentage)
     int cutX = img.W * percentage / 100;
     int cutY = img.H * percentage / 100;
 
-    Picture temp = img;
+     temp = img;
 
     int y = 0;
     while (y < img.H - 2 * cutY)
@@ -389,7 +398,7 @@ char message[100];
 bool showtext=false;
 int thickness=0;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-    cout << "Press S for shapes"<< endl<<"Press Q to quit"<<endl<<"Press T for text"<<endl<< "Press M for mirror"<<endl<<"Press O for border"<<endl<<"Press F for frame"<<endl<<"Press I for tint"<<endl<<"Press C for crop"<<endl;
+    cout << "Press S for shapes"<< endl<<"Press Q to quit"<<endl<< "Press M for mirror"<<endl<<"Press O for border"<<endl<<"Press F for frame"<<endl<<"Press I for tint"<<endl<<"Press J for grey"<<endl<<"Press C for crop"<<endl<<"Press P for Stretch"<<endl<<" Press X for red canvas"<<endl;
     cout << "Press R for Red, G for Green, B for Blue, K for Black"<<endl ;
     while (display(img, 60)) {
         
@@ -427,20 +436,16 @@ int thickness=0;
               cin.getline(message, 100);
               showtext=true;
         }
-        if(is_key_pressed('M'))
-        {
-          mirror(img);
-        }
-         if(showtext==true)
+         if(is_key_pressed('M'))
               {
-              text(50, 50, message, r, g, b);
+              mirror(img);
               }
         if(is_key_pressed('P'))
         {
             int percentage;
             cout << "Enter stretch percentage: ";
              cin >> percentage;
-            stretch(img, img.W * (100 + percentage) / 100,img.H * (100 + percentage) / 100);
+            stretch(img, percentage);
         }
         if(is_key_pressed('O'))
         {
@@ -454,7 +459,9 @@ int thickness=0;
         }
         if(is_key_pressed('C'))
     {
-             crop(img,5);
+           cout<<"Enter Percentage: ";
+           cin>>percentage1;
+             crop(img,percentage1);
     }
     if(is_key_pressed('I'))
     {
@@ -467,6 +474,14 @@ int thickness=0;
         cout<<"Enter blue tint: ";
         cin>>b;
         tint(img,r,g,b);
+    }
+    if(is_key_pressed('J'))
+    {
+        grey(img);
+    }
+    if(is_key_pressed('X'))
+    {
+        red(img);
     }
         if (is_key_pressed('R')) {
             r = 255;
