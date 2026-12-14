@@ -1,3 +1,5 @@
+// Hajrah Naveed
+// bscs26092
 #ifndef PICTURE_H
 #define PICTURE_H
 

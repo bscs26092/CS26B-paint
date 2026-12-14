@@ -1,3 +1,5 @@
+// Hajrah Naveed
+// bscs26092
 #include "picture.h"
 #include "helper.h"
 #include "raylib.h"
