@@ -81,7 +81,7 @@ void tint(Picture& img,int r,int g,int b)
     }
 }
 
-void border(Picture& img,int thickness)
+void frame(Picture& img,int thickness)
 {
     int y = 0;
     while (y < img.H)
@@ -101,7 +101,7 @@ void border(Picture& img,int thickness)
        y++;
     }
 }
-void frame(Picture& img, int r, int g, int b)
+void border(Picture& img, int r, int g, int b)
 {
     int y = 0;
     while (y < img.H)
@@ -331,6 +331,30 @@ void stretch(Picture& img, int newW, int newH)
     img.W = newW;
     img.H = newH;
 }
+void crop(Picture& img, int percentage)
+{
+    int cutX = img.W * percentage / 100;
+    int cutY = img.H * percentage / 100;
+
+    Picture temp = img;
+
+    int y = 0;
+    while (y < img.H - 2 * cutY)
+    {
+        int x = 0;
+        while (x < img.W - 2 * cutX)
+        {
+            img.pic[y][x][0] = temp.pic[y + cutY][x + cutX][0];
+            img.pic[y][x][1] = temp.pic[y + cutY][x + cutX][1];
+            img.pic[y][x][2] = temp.pic[y + cutY][x + cutX][2];
+            x++;
+        }
+        y++;
+    }
+
+    img.W = img.W - 2 * cutX;
+    img.H = img.H - 2 * cutY;
+}
 int main()
 {
     img.W = 400;
@@ -353,16 +377,17 @@ int tool=0;
 int r = 0;
 int g = 0;
 int b = 0;
- int startX=0, startY=0,endX=0,endY=0;
+int startX=0, startY=0,endX=0,endY=0;
 bool mousepress=true;
 int radius=0;
 int length=0;
 char direc;
-int percentage=0;
- char message[100];
- bool showtext=false;
+int percentage=0,percentage1=0;;
+char message[100];
+bool showtext=false;
+int thickness=0;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-    cout << "For shapes press S"<< endl<<" Press Q to quit"<<endl<<"Press T for text"<<endl<< "Press M for mirror"<<endl ;
+    cout << "Press S for shapes"<< endl<<"Press Q to quit"<<endl<<"Press T for text"<<endl<< "Press M for mirror"<<endl<<"Press O for border"<<endl<<"Press F for frame"<<endl<<"Press I for tint"<<endl<<"Press C for crop"<<endl;
     cout << "Press R for Red, G for Green, B for Blue, K for Black"<<endl ;
     while (display(img, 60)) {
         
@@ -384,7 +409,7 @@ int percentage=0;
             {
                 cout<<"H for horizontal, V for verticle"<<endl;
                 cin>>direc;
-                cout<<"Length: "<<endl;
+                cout<<"Length: ";
                 cin>>length;
             }
             if(tool==6)
@@ -415,6 +440,32 @@ int percentage=0;
              cin >> percentage;
             stretch(img, img.W * (100 + percentage) / 100,img.H * (100 + percentage) / 100);
         }
+        if(is_key_pressed('O'))
+        {
+            border(img,r,g,b);
+        }
+        if(is_key_pressed('F'))
+        {
+            cout<<"Enter thickness: ";
+            cin>>thickness;
+            frame(img,thickness);
+        }
+        if(is_key_pressed('C'))
+    {
+             crop(img,5);
+    }
+    if(is_key_pressed('I'))
+    {
+        cout<<"Enter red tint: ";
+        cin>>r ;
+        cout<<endl;
+        cout<<"Enter green tint: ";
+        cin>>g;
+        cout<<endl;
+        cout<<"Enter blue tint: ";
+        cin>>b;
+        tint(img,r,g,b);
+    }
         if (is_key_pressed('R')) {
             r = 255;
             g = 0;
