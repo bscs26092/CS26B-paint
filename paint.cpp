@@ -45,6 +45,26 @@ void red(Picture& img)
         y++;
     }
 }
+void white(Picture& img)
+{
+    int y = 0;
+
+    while (y < img.H)
+    {
+        int x = 0;
+
+        while (x < img.W)
+        {
+            img.pic[y][x][0]=255;
+            img.pic[y][x][1] = 255;
+            img.pic[y][x][2] = 255;
+
+            x++;
+        }
+
+        y++;
+    }
+}
 void tint(Picture& img,int r,int g,int b)
 {
     int y=0;
@@ -83,7 +103,7 @@ void tint(Picture& img,int r,int g,int b)
     }
 }
 
-void frame(Picture& img,int thickness)
+void frame(Picture& img,int thickness,int r,int g,int b)
 {
     int y = 0;
     while (y < img.H)
@@ -94,9 +114,9 @@ void frame(Picture& img,int thickness)
             if (x < thickness || x >= img.W - thickness ||
                 y < thickness || y >= img.H - thickness)
             {
-                img.pic[y][x][0] = 255;
-                img.pic[y][x][1] = 0;
-                img.pic[y][x][2] = 0;
+                img.pic[y][x][0] = r;
+                img.pic[y][x][1] = g;
+                img.pic[y][x][2] = b;
             }
             x++;
         }
@@ -140,16 +160,25 @@ int shape(Picture& img,int tool)
     else
      return 0;
 }
+int readNumber()
+{
+    int number;
+    cin >> number;
+    return number;
+}
 
-void rectangle(Picture& img,int W1,int H1,int W2,int H2,int r,int g, int b)
+void rectangle(Picture& img, int W1, int H1, int width,int height, int r, int g, int b)
 {
-int y=H1;
-while(y<H2)
-{
-    int x=W1;
-    while(x<W2)
+    int W2 = W1 + width;
+    int H2 = H1 + height;
+
+    int y = H1;
+    while (y < H2)
     {
-         if (x >= 0 && x < img.W &&
+        int x = W1;
+        while (x < W2)
+        {
+            if (x >= 0 && x < img.W &&
                 y >= 0 && y < img.H)
             {
                 img.pic[y][x][0] = r;
@@ -221,6 +250,7 @@ void line(Picture& img,int length,int W1,int H1,char direc,int r,int g,int b)
    }
    
 }
+
 void triangle(Picture& img, int x, int y, int size,
               int r, int g, int b)
 {
@@ -232,10 +262,11 @@ void triangle(Picture& img, int x, int y, int size,
 
         while (col <= row)
         {
-            int px = x - row / 2 + col;
+            int px = x + col - row / 2;
             int py = y + row;
 
-            if (px >= 0 && px < img.W && py >= 0 && py < img.H)
+            if (px >= 0 && px < img.W &&
+                py >= 0 && py < img.H)
             {
                 img.pic[py][px][0] = r;
                 img.pic[py][px][1] = g;
@@ -244,9 +275,11 @@ void triangle(Picture& img, int x, int y, int size,
 
             col++;
         }
+
         row++;
     }
 }
+
 void arc(Picture& img, int cx, int cy, int radius,
          int r, int g, int b)
 {
@@ -277,13 +310,6 @@ void arc(Picture& img, int cx, int cy, int radius,
         y++;
     }
 }
-int readNumber()
-{
-    int number;
-    cin >> number;
-    return number;
-}
-
 void mirror(Picture& img)
 {
     int y = 0;
@@ -308,10 +334,10 @@ void mirror(Picture& img)
         y++;
     }
 }
-Picture temp;
+Picture new1;
 void stretch(Picture& img, int percentage)
 {
-   temp=img;
+   new1=img;
     int oldW = img.W;
     int oldH = img.H;
 
@@ -330,9 +356,9 @@ void stretch(Picture& img, int percentage)
             int oldX = x * oldW / newW;
             int oldY = y * oldH / newH;
 
-            img.pic[y][x][0] = temp.pic[oldY][oldX][0];
-            img.pic[y][x][1] = temp.pic[oldY][oldX][1];
-            img.pic[y][x][2] = temp.pic[oldY][oldX][2];
+            img.pic[y][x][0] = new1.pic[oldY][oldX][0];
+            img.pic[y][x][1] = new1.pic[oldY][oldX][1];
+            img.pic[y][x][2] = new1.pic[oldY][oldX][2];
 
             x++;
         }
@@ -347,7 +373,7 @@ void crop(Picture& img, int percentage)
     int cutX = img.W * percentage / 100;
     int cutY = img.H * percentage / 100;
 
-     temp = img;
+     new1 = img;
 
     int y = 0;
     while (y < img.H - 2 * cutY)
@@ -355,9 +381,9 @@ void crop(Picture& img, int percentage)
         int x = 0;
         while (x < img.W - 2 * cutX)
         {
-            img.pic[y][x][0] = temp.pic[y + cutY][x + cutX][0];
-            img.pic[y][x][1] = temp.pic[y + cutY][x + cutX][1];
-            img.pic[y][x][2] = temp.pic[y + cutY][x + cutX][2];
+            img.pic[y][x][0] = new1.pic[y + cutY][x + cutX][0];
+            img.pic[y][x][1] = new1.pic[y + cutY][x + cutX][1];
+            img.pic[y][x][2] = new1.pic[y + cutY][x + cutX][2];
             x++;
         }
         y++;
@@ -365,6 +391,16 @@ void crop(Picture& img, int percentage)
 
     img.W = img.W - 2 * cutX;
     img.H = img.H - 2 * cutY;
+}
+void text(int x, int y)
+{
+    char message[100];
+
+    cout << "Enter your text: ";
+    cin.ignore();
+    cin.getline(message, 100);
+
+    DrawText(message, x, y, 20, BLACK);
 }
 int main()
 {
@@ -394,12 +430,16 @@ int radius=0;
 int length=0;
 char direc;
 int percentage=0,percentage1=0;;
-char message[100];
-bool showtext=false;
 int thickness=0;
+int width=0,height=0;
+int textX = 0;
+int textY = 0;
+char message[100] = "";
+bool showText = false;
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
-    cout << "Press S for shapes"<< endl<<"Press Q to quit"<<endl<< "Press M for mirror"<<endl<<"Press O for border"<<endl<<"Press F for frame"<<endl<<"Press I for tint"<<endl<<"Press J for grey"<<endl<<"Press C for crop"<<endl<<"Press P for Stretch"<<endl<<" Press X for red canvas"<<endl;
-    cout << "Press R for Red, G for Green, B for Blue, K for Black"<<endl ;
+    cout << "Press S for shapes"<< endl<<"Press Q to quit"<<endl<< "Press M for mirror"<<endl<<"Press O for border"<<endl<<"Press F for frame"<<endl<<"Press I for tint"<<endl<<"Press J for grey"<<endl<<"Press C for crop"<<endl<<"Press P for Stretch"<<endl<<"Press X for red canvas"<<endl<<"Press W for white canvas"<<endl;
+    cout<<endl;
+    cout << "Press R for Red, G for Green, B for Blue, K for Black colour"<<endl ;
     while (display(img, 60)) {
         
         // is_key_pressed: true only ONCE per key press
@@ -411,6 +451,13 @@ int thickness=0;
              cout<<"Press 1 for pencil, Press 2 for rectangle, Press 3 for circle, Press 4 for line, 5 for triangle, 6 for arcs"<<endl ;
              tool1=readNumber();
              tool=shape(img,tool1);
+             if(tool==2)
+             {
+                cout<<"Enter width: ";
+                cin>>width;
+                cout<<"Enter height: ";
+                cin>>height;
+             }
             if(tool==3)
             {
                 cout<<"Radius: ";
@@ -428,13 +475,6 @@ int thickness=0;
                  cout<<"Radius: ";
                 cin>>radius;
             }
-        }
-        if(is_key_pressed('T'))
-        {
-              cout << "Enter your message: ";
-              cin.ignore(1000, '\n');
-              cin.getline(message, 100);
-              showtext=true;
         }
          if(is_key_pressed('M'))
               {
@@ -455,7 +495,7 @@ int thickness=0;
         {
             cout<<"Enter thickness: ";
             cin>>thickness;
-            frame(img,thickness);
+            frame(img,thickness,r,g,b);
         }
         if(is_key_pressed('C'))
     {
@@ -463,6 +503,20 @@ int thickness=0;
            cin>>percentage1;
              crop(img,percentage1);
     }
+   if(is_key_pressed('T'))
+{
+    Position pos = get_mouse_pos();
+
+    textX = pos.x;
+    textY = pos.y;
+
+    cout << "Enter text: ";
+    cin.ignore();
+    cin.getline(message, 100);
+
+    tool = 0;
+    showText = true;
+}
     if(is_key_pressed('I'))
     {
         cout<<"Enter red tint: ";
@@ -482,6 +536,10 @@ int thickness=0;
     if(is_key_pressed('X'))
     {
         red(img);
+    }
+    if(is_key_pressed('W'))
+    {
+        white(img);
     }
         if (is_key_pressed('R')) {
             r = 255;
@@ -503,6 +561,7 @@ int thickness=0;
             g = 0;
             b = 0;
         }
+        
      
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
@@ -534,19 +593,11 @@ int thickness=0;
         }
         if(tool==2 && is_mouse_left_pressed())
         {
-            Position start= get_mouse_pos();
-            startX=start.x;
-            startY=start.y;
-            mousepress=true;
+            Position pos= get_mouse_pos();
+            rectangle(img,pos.x,pos.y,width,height,r,g,b);
         }
-               if(tool==2 && mousepress && is_mouse_left_down())
-                {
-                  Position end = get_mouse_pos();
-                   endX=end.x;
-                   endY=end.y;
-                   rectangle(img,startX,startY,endX,endY,r,g,b);
-                }
-        if(tool==3 && is_mouse_left_pressed())
+
+        if(tool==3 && is_mouse_left_pressed()) 
         {
             Position cir = get_mouse_pos();
             circle(img,cir.x,cir.y,radius,r,g,b);
@@ -568,6 +619,10 @@ int thickness=0;
              Position pos = get_mouse_pos();
              arc(img, pos.x, pos.y, radius, r, g, b);
         }
+        if(showText)
+{
+    DrawText(message, textX, textY, 20, BLACK);
+}
     }
     return 0;
  }
